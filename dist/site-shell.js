@@ -12,6 +12,8 @@
       <path d="M12.5 16h7" fill="none" stroke="#18181b" stroke-width="3" stroke-linecap="round"/>
     </svg>`;
   const brand = (size) => `${mark(size)}<span class="brand-name">Zoada<span class="brand-sub"> Rates</span></span>`;
+  const xUrl = "https://x.com/zoadaratesium";
+  const xIcon = (size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23Zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64Z"/></svg>`;
   const chevron = '<svg class="ext" width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11l6-6M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   const header = `
@@ -26,6 +28,7 @@
         </nav>
         <div class="bar-end">
           <span class="pill-clock" title="Funding settles every hour, on the hour (UTC)"><span data-utc-clock>--:--:--</span> UTC</span>
+          <a class="social-x" href="${xUrl}" target="_blank" rel="noreferrer" aria-label="Zoada on X (@zoadaratesium)" title="Follow @zoadaratesium on X">${xIcon(15)}</a>
           ${isApp
             ? '<div class="wallet-bar"><span class="wallet-network" id="wallet-network" hidden></span><button type="button" class="wallet-button" id="wallet-button" aria-haspopup="dialog">Connect wallet</button></div>'
             : `<a class="btn-light launch" href="${app}">Open app</a>`}
@@ -59,9 +62,10 @@
             <a href="${app}#positions">Positions</a>
           </div>
           <div>
-            <h5>Data</h5>
+            <h5>Links</h5>
             <a href="https://hyperliquid.gitbook.io/hyperliquid-docs/trading/funding" target="_blank" rel="noreferrer">Funding docs ${chevron}</a>
             <a href="https://app.hyperliquid.xyz/" target="_blank" rel="noreferrer">Hyperliquid ${chevron}</a>
+            <a href="${xUrl}" target="_blank" rel="noreferrer">${xIcon(13)} @zoadaratesium ${chevron}</a>
             <a href="#top">Back to top</a>
           </div>
         </nav>

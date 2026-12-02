@@ -32,6 +32,8 @@
 .bar-link:hover, .bar-link[aria-current] { color: var(--shell-fg); background: var(--shell-panel); }
 .bar-link[aria-current]::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 4px; height: 2px; border-radius: 2px; background: var(--shell-fg); }
 .bar-end { display: flex; align-items: center; gap: 8px; }
+.social-x { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border: 1px solid var(--shell-border); border-radius: 9px; color: var(--shell-secondary); transition: color .2s, background .2s, border-color .2s; }
+.social-x:hover { color: var(--shell-fg); background: var(--shell-hover); border-color: var(--shell-border-strong); }
 .pill-clock { display: inline-flex; align-items: center; gap: .45em; height: 36px; padding: 0 12px; border: 1px solid var(--shell-border); border-radius: 9px; color: var(--shell-secondary); font: 400 .8rem/1 var(--brand-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .btn-light { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 18px; border-radius: 10px; background: var(--brand-paper); color: var(--brand-deep); font: 600 .98rem/1 var(--brand-body); white-space: nowrap; transition: background .2s, transform .3s var(--shell-ease); }
 .btn-light:hover { background: #fff; transform: translateY(-1px); }
