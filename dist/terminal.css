@@ -4,7 +4,7 @@
   color-scheme: dark;
   font-family: var(--brand-body);
   --mono: var(--brand-mono);
-  --base: var(--brand-blue);
+  --base: var(--brand-base);
   --panel: #202993;
   --control: #111775;
   --line: #b9c2ea52;
@@ -18,7 +18,7 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 87px; }
-body { margin: 0; min-width: 280px; isolation: isolate; background: linear-gradient(140deg, var(--base), var(--brand-blue-night)); }
+body { margin: 0; min-width: 280px; isolation: isolate; background: linear-gradient(140deg, var(--base), var(--brand-night)); }
 .terminal-atmosphere { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .terminal-atmosphere::before, .terminal-atmosphere::after { content: ""; position: absolute; inset: -14%; }
 .terminal-atmosphere::before {
@@ -43,7 +43,7 @@ a:hover { color: var(--accent); }
 .frame { width: min(100% - 64px, 1260px); margin-inline: auto; }
 .wallet-bar { justify-self: end; display: flex; align-items: center; gap: 10px; }
 .wallet-network { color: var(--muted); font: 500 .78rem/1.3 var(--mono); }
-.wallet-button, .primary { min-height: 42px; border: 1px solid transparent; border-radius: 8px; padding: 8px 15px; background: var(--brand-paper); color: var(--brand-blue); font-weight: 700; white-space: nowrap; }
+.wallet-button, .primary { min-height: 42px; border: 1px solid transparent; border-radius: 8px; padding: 8px 15px; background: var(--brand-paper); color: var(--brand-base); font-weight: 700; white-space: nowrap; }
 .wallet-button:hover, .primary:hover { background: #fff; }
 .wallet-button[data-connected] { background: #dde3f117; color: var(--ink); border-color: var(--line); font: 500 .86rem/1.2 var(--mono); }
 .feed { display: inline-flex; width: fit-content; align-items: center; gap: 8px; color: var(--mint); font: 500 .76rem/1.3 var(--mono); white-space: nowrap; }
@@ -59,9 +59,9 @@ a:hover { color: var(--accent); }
 .rail a[aria-current] { background: linear-gradient(90deg, #a1b2ff40, #dde3f117); border-color: #aebdff7a; color: #fff; }
 .rail a[aria-current]::before { content: ""; position: absolute; inset: 8px auto 8px -1px; width: 2px; border-radius: 2px; background: var(--mint); }
 .rail-icon { display: grid; place-items: center; flex: 0 0 23px; height: 23px; border-radius: 5px; background: #e1e8ff15; color: var(--accent); font: 500 .93rem/1 var(--mono); }
-.rail a[aria-current] .rail-icon { background: #dae1ff; color: var(--brand-blue-night); }
+.rail a[aria-current] .rail-icon { background: #dae1ff; color: var(--brand-night); }
 .rail a.rail-help { margin-top: 8px; box-shadow: 0 -1px #b9c2ea3b; }
-.intro { position: relative; isolation: isolate; display: flex; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 24px; padding: clamp(24px, 4vw, 54px) clamp(20px, 3.2vw, 42px); border: 1px solid var(--shell-border); border-radius: 14px; background: var(--brand-blue-deep); overflow: hidden; }
+.intro { position: relative; isolation: isolate; display: flex; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 24px; padding: clamp(24px, 4vw, 54px) clamp(20px, 3.2vw, 42px); border: 1px solid var(--shell-border); border-radius: 14px; background: var(--brand-deep); overflow: hidden; }
 .intro::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, #111673 8%, #12197ae8 42%, #19259750 100%), url("./classical-bust-halftone.jpg") 70% 34% / cover; }
 h1, h2 { font-family: var(--brand-display); }
 .intro-copy { min-width: 0; }
@@ -107,7 +107,7 @@ dd { margin: 0; font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .quote > div:last-child dd { font-weight: 600; }
 .quote-note { margin: 10px 0 13px; font-size: .78rem; line-height: 1.45; color: var(--muted); }
 .trade-link { display: flex; align-items: center; justify-content: center; text-align: center; white-space: normal; }
-.trade-link:hover { color: var(--brand-blue); }
+.trade-link:hover { color: var(--brand-base); }
 .primary { width: 100%; }
 .message { margin: 9px 0 0; color: var(--accent); font-size: .82rem; }
 .message:empty { margin: 0; }
@@ -152,7 +152,7 @@ td.numeric { font-family: var(--mono); }
 .impact-live { flex: none; color: var(--mint); font: 500 .76rem/1.3 var(--mono); }
 .impact-live[data-mode="offline"], .impact-live[data-mode="stale"] { color: var(--muted); }
 
-.wallet-dialog { width: min(calc(100% - 24px), 440px); max-height: calc(100% - 30px); padding: 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--brand-blue-deep); color: var(--ink); box-shadow: 0 18px 70px #080a3b9e; }
+.wallet-dialog { width: min(calc(100% - 24px), 440px); max-height: calc(100% - 30px); padding: 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--brand-deep); color: var(--ink); box-shadow: 0 18px 70px #080a3b9e; }
 .wallet-dialog::backdrop { background: #06092ab8; backdrop-filter: blur(5px); }
 .dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .dialog-heading h2 { margin: 0; font-size: 1.32rem; }

@@ -1,9 +1,9 @@
 @import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap");
 
 :root {
-  --brand-blue: #1b25a6;
-  --brand-blue-deep: #141c85;
-  --brand-blue-night: #0e1468;
+  --brand-base: #1b25a6;
+  --brand-deep: #141c85;
+  --brand-night: #0e1468;
   --brand-paper: #dde3f1;
   --brand-display: "Space Grotesk", "Inter", system-ui, sans-serif;
   --brand-body: "Inter", system-ui, -apple-system, sans-serif;

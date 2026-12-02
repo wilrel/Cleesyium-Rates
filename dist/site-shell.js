@@ -3,21 +3,21 @@
   const home = isApp ? "../" : "./";
   const app = isApp ? "./" : "./app/";
 
-  // Logo: a "C" for Cleesyium with a fixed-rate bar through its centre.
+  // Logo: a "Z" for Zoada with a fixed-rate bar through its centre.
   // The whole glyph is centred on the 32×32 tile (bounding box x 9–23, y 9–23).
   const mark = (size) => `
     <svg class="logo-mark" width="${size}" height="${size}" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
       <rect width="32" height="32" rx="9" fill="#dde3f1"/>
-      <path d="M21.36 11.5a7 7 0 1 0 0 9" fill="none" stroke="#1b25a6" stroke-width="3" stroke-linecap="round"/>
-      <path d="M15 16h8" fill="none" stroke="#1b25a6" stroke-width="3" stroke-linecap="round"/>
+      <path d="M10.5 10h11L10.5 22h11" fill="none" stroke="#1b25a6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M12.5 16h7" fill="none" stroke="#1b25a6" stroke-width="3" stroke-linecap="round"/>
     </svg>`;
-  const brand = (size) => `${mark(size)}<span class="brand-name">Cleesyium<span class="brand-sub"> Rates</span></span>`;
+  const brand = (size) => `${mark(size)}<span class="brand-name">Zoada<span class="brand-sub"> Rates</span></span>`;
   const chevron = '<svg class="ext" width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11l6-6M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   const header = `
     <header class="header${isApp ? " header--terminal" : ""}">
       <div class="navbar">
-        <a class="brand" href="${home}#top" aria-label="Cleesyium Rates home">${brand(30)}</a>
+        <a class="brand" href="${home}#top" aria-label="Zoada Rates home">${brand(30)}</a>
         <nav id="site-nav" class="bar-nav" aria-label="Main navigation">
           <a class="bar-link" href="${home}#markets">Markets</a>
           <a class="bar-link" href="${home}#clock">Hourly print</a>
@@ -70,13 +70,13 @@
       <div class="footer-mark">
         <div class="mark-stage" data-speed="-.18">
           <canvas id="mark-canvas" aria-hidden="true"></canvas>
-          <span class="mark-fallback" aria-hidden="true">Cleesyium</span>
+          <span class="mark-fallback" aria-hidden="true">Zoada</span>
         </div>
         <p class="mark-hint" aria-hidden="true"><span>Move over the letters</span><span>Click or tap to scatter</span></p>
       </div>
 
       <div class="foot-wrap foot-row">
-        <a class="brand" href="${home}#top" aria-label="Cleesyium Rates home">${brand(34)}</a>
+        <a class="brand" href="${home}#top" aria-label="Zoada Rates home">${brand(34)}</a>
         <p>Hyperliquid funding, read by the hour. Live rates, hourly prints, and a fixed-versus-floating simulator for HYPE, BTC, and ETH.</p>
         <span class="foot-end">
           <span class="feed-status footer-status">Connecting to Hyperliquid…</span>
@@ -119,13 +119,13 @@
       let size = height * 1.08;
       textCtx.font = `700 ${size}px "Space Grotesk", Inter, sans-serif`;
       if ("letterSpacing" in textCtx) textCtx.letterSpacing = `${-size * .055}px`;
-      size *= Math.min(1, width * .97 / textCtx.measureText("Cleesyium").width);
+      size *= Math.min(1, width * .97 / textCtx.measureText("Zoada").width);
       textCtx.font = `700 ${size}px "Space Grotesk", Inter, sans-serif`;
       if ("letterSpacing" in textCtx) textCtx.letterSpacing = `${-size * .055}px`;
       textCtx.textAlign = "center";
       textCtx.textBaseline = "middle";
       textCtx.fillStyle = "#fff";
-      textCtx.fillText("Cleesyium", width / 2, height * .53);
+      textCtx.fillText("Zoada", width / 2, height * .53);
       const pixels = textCtx.getImageData(0, 0, text.width, text.height).data;
       ctx.fillStyle = "#aab4ec";
       const step = width < 720 ? 5 : 7;

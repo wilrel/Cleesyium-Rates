@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const { coins, hour, pollInterval, pct, mean, createFeed, positions, nextHour } = CleesyiumFunding;
+  const { coins, hour, pollInterval, pct, mean, createFeed, positions, nextHour } = ZoadaFunding;
   const $ = (selector) => document.querySelector(selector);
   const $$ = (selector) => [...document.querySelectorAll(selector)];
   const plotLeft = 72;
@@ -400,7 +400,7 @@
   impactSize.addEventListener("input", updateImpact);
   document.querySelectorAll('input[name="impact-side"]').forEach((input) => input.addEventListener("change", updateImpact));
   positionConnect.addEventListener("click", () => $("#wallet-button").click());
-  window.addEventListener("cleesyium:wallet", (event) => {
+  window.addEventListener("zoada:wallet", (event) => {
     address = event.detail?.address ?? null;
     lastPositions = null;
     positionRequest = null;

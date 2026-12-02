@@ -2,9 +2,9 @@
 
 :root {
   color-scheme: dark;
-  --ink: var(--brand-blue);
-  --ink-deep: var(--brand-blue-deep);
-  --ink-night: var(--brand-blue-night);
+  --ink: var(--brand-base);
+  --ink-deep: var(--brand-deep);
+  --ink-night: var(--brand-night);
   --paper: var(--brand-paper);
   --tint: #8a94e6;
   --fg: #dde3f1;

@@ -1,10 +1,10 @@
-# Cleesyium Rates
+# Zoada Rates
 
-Cleesyium Rates is a browser-based funding-rate explorer for Hyperliquid perpetuals. It tracks live funding estimates and settled hourly prints for HYPE, BTC, and ETH.
+Zoada Rates is a browser-based funding-rate explorer for Hyperliquid perpetuals. It tracks live funding estimates and settled hourly prints for HYPE, BTC, and ETH.
 
-[Open Cleesyium Rates](https://cleesyium.pages.dev/)
+[Open Zoada Rates](https://zoada.pages.dev/)
 
-The [funding terminal](https://cleesyium.pages.dev/app/) includes market charts, historical funding by lookback, and open positions from Hyperliquid’s main perpetuals exchange. Trade links open the selected market on Hyperliquid.
+The [funding terminal](https://zoada.pages.dev/app/) includes market charts, historical funding by lookback, and open positions from Hyperliquid’s main perpetuals exchange. Trade links open the selected market on Hyperliquid.
 
 The terminal can connect to an injected Ethereum wallet to read the active address and network. It queries positions by public address and leaves order execution to Hyperliquid.
 

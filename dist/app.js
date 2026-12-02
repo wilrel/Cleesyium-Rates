@@ -1,8 +1,8 @@
 /* =========================================================
-   Cleesyium Rates — Hyperliquid funding explorer
+   Zoada Rates — Hyperliquid funding explorer
    ========================================================= */
 
-const { coins: COINS, hour: HOUR, pct, mean, createFeed, nextHour } = CleesyiumFunding;
+const { coins: COINS, hour: HOUR, pct, mean, createFeed, nextHour } = ZoadaFunding;
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const feed = createFeed(updateFromFeed);
 const state = { coin: "HYPE", range: 24, markets: feed.markets };
@@ -645,14 +645,14 @@ const footerFx = (function createFooterFx() {
     let size = h * 1.08;
     t.font = `700 ${size}px "Space Grotesk", Inter, sans-serif`;
     if ("letterSpacing" in t) t.letterSpacing = `${-size * .055}px`;
-    const fit = Math.min(1, (w * .97) / t.measureText("Cleesyium").width);
+    const fit = Math.min(1, (w * .97) / t.measureText("Zoada").width);
     size *= fit;
     t.font = `700 ${size}px "Space Grotesk", Inter, sans-serif`;
     if ("letterSpacing" in t) t.letterSpacing = `${-size * .055}px`;
     t.textAlign = "center";
     t.textBaseline = "middle";
     t.fillStyle = "#fff";
-    t.fillText("Cleesyium", w / 2, h * .53);
+    t.fillText("Zoada", w / 2, h * .53);
 
     const cell = w < 720 ? 5 : w > 1500 ? 8 : 7;
     const cols = Math.ceil(w / cell);

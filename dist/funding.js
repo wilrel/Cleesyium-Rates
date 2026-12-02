@@ -1,4 +1,4 @@
-const CleesyiumFunding = (() => {
+const ZoadaFunding = (() => {
   const coins = ["HYPE", "BTC", "ETH"];
   const hour = 3600000;
   const pollInterval = 20000;

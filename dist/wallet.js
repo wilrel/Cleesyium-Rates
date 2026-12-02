@@ -74,7 +74,7 @@
     network.textContent = connection ? nameChain(connection.chainId) : "";
     title.textContent = connection ? connection.name : "Connect wallet";
     description.textContent = connection
-      ? "Cleesyium uses this public address to read your Hyperliquid positions."
+      ? "Zoada uses this public address to read your Hyperliquid positions."
       : "Share your public address and active network to look up your Hyperliquid positions.";
     details.hidden = !connection;
     options.hidden = !!connection;
@@ -83,7 +83,7 @@
     const address = connection?.address ?? null;
     if (address !== publishedAddress) {
       publishedAddress = address;
-      window.dispatchEvent(new CustomEvent("cleesyium:wallet", { detail: { address } }));
+      window.dispatchEvent(new CustomEvent("zoada:wallet", { detail: { address } }));
     }
     if (dialog.open && !connection) renderWallets();
   }
