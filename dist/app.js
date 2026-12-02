@@ -2,78 +2,14 @@
    Cleesyium Rates — Hyperliquid funding explorer
    ========================================================= */
 
-const API = "https://api.hyperliquid.xyz/info";
-const COINS = ["HYPE", "BTC", "ETH"];
-const HOUR = 3600000;
-const CTX_REFRESH_MS = 20000;
-const DEMO_PRINT_MS = 4000;
-const HISTORY_LIMIT = 168;
-const useLiveFeed = new URLSearchParams(window.location.search).get("feed") === "live";
+const { coins: COINS, hour: HOUR, pct, mean, createFeed, nextHour } = CleesyiumFunding;
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-
-// Sample funding history in percent per hour.
-const SAMPLE = {
-  HYPE: [.00103, .00108, .00105, .00116, .00112, .00103, .00108, .00110, .00124, .00135, .00140, .00131, .00135, .00124, .00119, .00113, .00119, .00125, .00133, .00130, .00122, .00118, .00124, .00125],
-  BTC: [.00052, .00059, .00054, .00067, .00067, .00060, .00078, .00086, .00075, .00070, .00082, .00095, .00089, .00101, .00105, .00094, .00107, .00116, .00122, .00114, .00107, .00109, .00115, .00118],
-  ETH: [.00104, .00099, .00118, .00107, .00110, .00095, .00091, .00081, .00088, .00078, .00071, .00061, .00064, .00056, .00065, .00070, .00059, .00064, .00076, .00071, .00085, .00078, .00088, .00082],
-};
-
-const DEMO_MARKETS = {
-  HYPE: { mark: 32.7, oi: 410000000, spread: .00019 },
-  BTC: { mark: 95480, oi: 2430000000, spread: .00021 },
-  ETH: { mark: 3420, oi: 1320000000, spread: .00024 },
-};
-
-const state = {
-  coin: "HYPE",
-  range: 24,
-  mode: useLiveFeed ? "connecting" : "demo", // demo | connecting | live | offline
-  updatedAt: null,
-  historyHour: null,
-  nextDemoPrintAt: null,
-  markets: {},
-};
-
-(function seedSample() {
-  const base = Math.floor(Date.now() / HOUR) * HOUR;
-  for (const coin of COINS) {
-    const sample = SAMPLE[coin];
-    const earlier = HISTORY_LIMIT - sample.length;
-    const history = Array.from({ length: HISTORY_LIMIT }, (_, i) => ({
-      t: base - (HISTORY_LIMIT - 1 - i) * HOUR,
-      rate: i < earlier ? sample[i % sample.length] * (.94 + .06 * Math.cos(i / 12)) : sample[i - earlier],
-    }));
-    const { mark, oi } = DEMO_MARKETS[coin];
-    const latest = history.at(-1).rate;
-    const now = useLiveFeed ? latest : Math.round(latest * 100000 + 3) / 100000;
-    state.markets[coin] = { history, now, mark: useLiveFeed ? null : mark, oi: useLiveFeed ? null : oi };
-  }
-})();
-
-function advanceDemo() {
-  for (const coin of COINS) {
-    const market = state.markets[coin];
-    const { mark, oi, spread } = DEMO_MARKETS[coin];
-    const latest = market.history.at(-1);
-    market.history.shift();
-    market.history.push({ t: latest.t + HOUR, rate: market.now });
-
-    const anchor = SAMPLE[coin].at(-1);
-    const drift = (anchor - market.now) * .23;
-    const change = Math.round((drift + (Math.random() * 2 - 1) * spread) * 100000);
-    market.now = Math.round(market.now * 100000 + (change || 1)) / 100000;
-    market.mark += (mark - market.mark) * .12 + mark * (Math.random() - .5) * .009;
-    market.oi += (oi - market.oi) * .15 + oi * (Math.random() - .5) * .035;
-  }
-  renderAll();
-  announcePrint();
-}
-
+const feed = createFeed(updateFromFeed);
+const state = { coin: "HYPE", range: 24, markets: feed.markets };
+let lastPrint;
 /* ---------- Formatting ---------- */
-const pct = (v, sign = true) => `${sign && v > 0 ? "+" : ""}${v.toFixed(5)}%`;
-const annual = (v) => `${(v * 24 * 365).toFixed(2)}% annualised`;
+const annual = (v) => v == null ? "—" : `${(v * 24 * 365).toFixed(2)}% annualised`;
 const usdCompact = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 2 });
-const amountFormat = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: "exceptZero" });
 const price = (v) => (v == null ? "—" : `$${v.toLocaleString("en-US", { maximumFractionDigits: v >= 1000 ? 0 : v >= 10 ? 2 : 4 })}`);
 const utcTime = (t) => new Date(t).toISOString().slice(11, 16);
 const utcStamp = (t) => `${new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}, ${utcTime(t)} UTC`;
@@ -81,82 +17,21 @@ const utcStamp = (t) => `${new Date(t).toLocaleDateString("en-US", { month: "sho
 function setText(el, text, flash = true) {
   if (!el || el.textContent === text) return;
   el.textContent = text;
-  if (flash && (state.mode === "demo" || state.mode === "live") && !reducedMotion.matches) {
+  if (flash && feed.mode === "live" && !reducedMotion.matches) {
     el.classList.remove("flash");
     void el.offsetWidth;
     el.classList.add("flash");
   }
 }
 
-const avg = (list) => list.reduce((sum, v) => sum + v, 0) / list.length;
-
-// Illustrative fixed quotes, built around the 24-hour average of settled prints.
-function fixedQuote(coin, days) {
-  const recent = state.markets[coin].history.slice(-24).map((p) => p.rate);
-  const mean = avg(recent);
-  const spread = Math.max(Math.abs(mean) * .08, .00003) * (1 + days / 30);
-  return { pay: mean + spread, receive: mean - spread };
-}
-
-/* ---------- Live data ---------- */
-async function info(body) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 9000);
-  try {
-    const response = await fetch(API, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-      signal: controller.signal,
-    });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    return await response.json();
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-async function loadHistory() {
-  const startTime = Date.now() - 7 * 24 * HOUR - HOUR / 2;
-  const results = await Promise.all(COINS.map((coin) => info({ type: "fundingHistory", coin, startTime })));
-  results.forEach((rows, i) => {
-    const history = rows
-      .map((row) => ({ t: Number(row.time), rate: Number(row.fundingRate) * 100 }))
-      .filter((p) => Number.isFinite(p.t) && Number.isFinite(p.rate))
-      .sort((a, b) => a.t - b.t)
-      .slice(-HISTORY_LIMIT);
-    if (history.length >= 2) state.markets[COINS[i]].history = history;
-  });
-  state.historyHour = Math.floor(Date.now() / HOUR);
-}
-
-async function loadContexts() {
-  const [meta, contexts] = await info({ type: "metaAndAssetCtxs" });
-  meta.universe.forEach((asset, i) => {
-    const market = state.markets[asset.name];
-    const ctx = contexts[i];
-    if (!market || !ctx) return;
-    const mark = Number(ctx.markPx);
-    market.now = Number(ctx.funding) * 100;
-    market.mark = Number.isFinite(mark) ? mark : null;
-    market.oi = Number.isFinite(mark) ? Number(ctx.openInterest) * mark : null;
-  });
-  state.updatedAt = Date.now();
-}
-
-async function refresh(full) {
-  const lastPrint = state.markets.HYPE.history.at(-1).t;
-  const wasLive = state.mode === "live";
-  try {
-    await Promise.all([full ? loadHistory() : null, loadContexts()]);
-    state.mode = "live";
-  } catch (error) {
-    if (state.mode !== "live") state.mode = "offline";
-  }
+function updateFromFeed() {
+  const latest = state.markets.HYPE.history.at(-1)?.t;
   renderAll();
-  if (wasLive && state.markets.HYPE.history.at(-1).t !== lastPrint) announcePrint();
+  if (latest != null && latest !== lastPrint) {
+    announcePrint();
+    lastPrint = latest;
+  }
 }
-
 // Lets decorative pieces (like the footer) react whenever a new hourly print settles.
 function announcePrint() {
   document.dispatchEvent(new CustomEvent("funding:print"));
@@ -174,32 +49,24 @@ const boardCoin = $("#board-coin");
 const cards = $$(".mcard");
 const rangeButtons = $$(".chart-ranges button");
 const strip = $("#strip");
-const form = $("#quote-form");
-const quoteNet = $("#quote-net");
-const quoteDetail = $("#quote-detail");
-const quoteMarket = $("#quote-market");
-
 function renderStatus() {
-  document.body.classList.toggle("is-live", state.mode === "live");
-  document.body.classList.toggle("is-demo", state.mode === "demo");
-  document.body.classList.toggle("is-offline", state.mode === "offline");
-  let text = "Connecting to Hyperliquid…";
-  if (state.mode === "demo") {
-    text = `Simulated funding · Updates every ${DEMO_PRINT_MS / 1000}s`;
-  } else if (state.mode === "live") {
-    const seconds = Math.max(0, Math.round((Date.now() - state.updatedAt) / 1000));
-    text = `Live · Hyperliquid · updated ${seconds < 5 ? "just now" : `${seconds}s ago`}`;
-  } else if (state.mode === "offline") {
-    text = "Sample data · live feed unavailable";
-  }
-  $$(".feed-status").forEach((el) => setText(el, text, false));
+  const mode = feed.mode;
+  document.body.classList.toggle("is-live", mode === "live");
+  document.body.classList.toggle("is-offline", mode === "offline" || mode === "stale");
+  const message = {
+    connecting: "Connecting to Hyperliquid…",
+    live: feed.historyIssue ? "Live · Hyperliquid · history delayed" : "Live · Hyperliquid",
+    stale: "Hyperliquid · last available data",
+    offline: "Hyperliquid feed unavailable",
+  };
+  $$(".feed-status").forEach((el) => setText(el, message[mode], false));
 }
-
 function renderTicker() {
   for (const coin of COINS) setText($(`[data-rate="${coin}"]`), pct(state.markets[coin].now));
 }
 
 function sparkPaths(values, w = 240, h = 70, pad = 8) {
+  if (values.length < 2) return { line: "", area: "" };
   const min = Math.min(...values);
   const max = Math.max(...values);
   const span = max - min;
@@ -224,9 +91,9 @@ function renderCards() {
 function renderStrip() {
   const market = state.markets[state.coin];
   const settled = market.history.slice(-23);
-  const nextHour = state.mode === "demo" ? settled.at(-1).t + HOUR : (Math.floor(Date.now() / HOUR) + 1) * HOUR;
-  const cellsData = [...settled.map((p) => ({ ...p, pending: false })), { t: nextHour, rate: market.now, pending: true }];
-  const maxAbs = Math.max(...cellsData.map((p) => Math.abs(p.rate))) || 1;
+  const current = market.now == null ? [] : [{ t: nextHour(), rate: market.now, pending: true }];
+  const cellsData = [...settled.map((p) => ({ ...p, pending: false })), ...current];
+  const maxAbs = Math.max(0, ...cellsData.map((p) => Math.abs(p.rate))) || 1;
   if (strip.children.length !== cellsData.length) {
     strip.replaceChildren(...cellsData.map((_, i) => {
       const cell = document.createElement("div");
@@ -240,7 +107,7 @@ function renderStrip() {
   }
   cellsData.forEach((p, i) => {
     const cell = strip.children[i];
-    const time = `${utcTime(p.t)} UTC${state.mode === "demo" ? " (simulated)" : ""}`;
+    const time = `${utcTime(p.t)} UTC`;
     const label = p.pending ? `Predicted for ${time} · ${pct(p.rate)}` : `${time} · ${pct(p.rate)}`;
     cell.classList.toggle("pending", p.pending);
     cell.classList.toggle("neg", p.rate < 0);
@@ -249,31 +116,7 @@ function renderStrip() {
     cell.firstChild.textContent = label;
     cell.lastChild.textContent = p.pending ? "Now" : utcTime(p.t).slice(0, 2);
   });
-  setText($("#clock-meta"), `${state.coin} · predicted ${pct(market.now)} / h`, false);
-}
-
-function renderQuote() {
-  const { elements } = form;
-  const amount = elements.notional.valueAsNumber;
-  if (!elements.notional.validity.valid) {
-    quoteNet.textContent = "—";
-    quoteDetail.textContent = "Enter a notional from 1 to 1 billion USDC, with up to two decimal places.";
-    return;
-  }
-  const coin = quoteMarket.value;
-  const paysFixed = elements.side.value === "pay";
-  const days = Number(elements.days.value);
-  const floating = state.markets[coin].now;
-  const quote = fixedQuote(coin, days);
-  const fixed = paysFixed ? quote.pay : quote.receive;
-  const difference = paysFixed ? floating - fixed : fixed - floating;
-  const net = Math.round(amount * days * 24 * difference) / 100;
-  const text = `${amountFormat.format(net)} USDC`;
-  if (quoteNet.textContent !== text && !reducedMotion.matches && quoteNet.textContent !== "—") {
-    quoteNet.animate([{ opacity: .2, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: 420, easing: "cubic-bezier(.16,1,.3,1)" });
-  }
-  quoteNet.textContent = text;
-  quoteDetail.replaceChildren(`Fixed ${pct(fixed, false)} / h`, document.createElement("br"), `Floating ${pct(floating, false)} / h`);
+  setText($("#clock-meta"), market.now == null ? "Waiting for Hyperliquid" : `${state.coin} · predicted ${pct(market.now)} / h`, false);
 }
 
 function renderAll() {
@@ -283,45 +126,15 @@ function renderAll() {
   updateChartLabels();
   drawMarket();
   renderStrip();
-  renderQuote();
 }
 
 /* ---------- Countdown ---------- */
 function tick() {
-  const now = Date.now();
-  if (state.mode === "demo" && now >= state.nextDemoPrintAt && document.visibilityState === "visible") {
-    state.nextDemoPrintAt = now + DEMO_PRINT_MS;
-    advanceDemo();
-  }
-  const nextPrint = state.mode === "demo" ? state.nextDemoPrintAt : (Math.floor(now / HOUR) + 1) * HOUR;
-  const remaining = Math.max(0, Math.ceil((nextPrint - now) / 1000));
+  const remaining = Math.max(0, Math.ceil((nextHour() - Date.now()) / 1000));
   const minutes = String(Math.floor(remaining / 60)).padStart(2, "0");
   const seconds = String(remaining % 60).padStart(2, "0");
   $$(".countdown").forEach((el) => { el.textContent = `${minutes}:${seconds}`; });
-  if (state.mode === "live") renderStatus();
-  // A new hour has settled: pull the fresh print once Hyperliquid has published it.
-  if (state.mode === "live" && state.historyHour !== null && Math.floor(now / HOUR) !== state.historyHour && nextPrint - now < HOUR - 45000) {
-    state.historyHour = Math.floor(now / HOUR);
-    refresh(true);
-  }
 }
-
-/* ---------- Navigation ---------- */
-const menuButton = $(".menu-toggle");
-const nav = $("#site-nav");
-function setMenu(open) {
-  nav.classList.toggle("open", open);
-  menuButton.setAttribute("aria-expanded", String(open));
-  menuButton.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
-}
-menuButton.addEventListener("click", () => setMenu(menuButton.getAttribute("aria-expanded") !== "true"));
-nav.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => setMenu(false)));
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && nav.classList.contains("open")) {
-    setMenu(false);
-    menuButton.focus();
-  }
-});
 
 /* ---------- Chart ---------- */
 let inspectedPoint = null;
@@ -340,10 +153,12 @@ function pointLabel(data, index) {
 
 function updateChartLabels() {
   const data = chartData();
-  setText(rateLabel, pct(data.at(-1).rate));
+  setText(rateLabel, pct(data.at(-1)?.rate));
   boardCoin.textContent = state.coin;
   graph.setAttribute("aria-label", `${state.coin} funding history, last ${data.length} hourly prints`);
-  graph.setAttribute("aria-valuemax", String(data.length - 1));
+  graph.setAttribute("aria-valuemax", String(Math.max(0, data.length - 1)));
+  chartHours.replaceChildren();
+  if (data.length < 2) return;
   const last = data.length - 1;
   chartHours.replaceChildren(...[0, Math.round(last / 2), last].map((index) => {
     const tickEl = document.createElement("span");
@@ -357,12 +172,12 @@ function drawMarket() {
   const data = chartData();
   const n = data.length;
   const values = data.map((p) => p.rate);
-  const fixed = fixedQuote(state.coin, 7).pay;
+  const average = mean(state.markets[state.coin].history.slice(-24).map((p) => p.rate));
   const index = Math.min(inspectedPoint ?? n - 1, n - 1);
-  const label = `${utcStamp(data[index].t)}${state.mode === "demo" ? " (simulated)" : ""} · ${pct(data[index].rate)}`;
-  graph.setAttribute("aria-valuenow", String(index));
-  graph.setAttribute("aria-valuetext", `${label} per hour. Illustrative seven-day fixed rate ${pct(fixed, false)} per hour.`);
-  tooltip.hidden = inspectedPoint === null;
+  const label = data[index] ? `${utcStamp(data[index].t)} · ${pct(data[index].rate)}` : "Funding history unavailable";
+  graph.setAttribute("aria-valuenow", String(Math.max(0, index)));
+  graph.setAttribute("aria-valuetext", data.length ? label + " per hour" : label);
+  tooltip.hidden = inspectedPoint === null || !data.length;
 
   const width = graph.clientWidth;
   const height = graph.clientHeight;
@@ -373,15 +188,17 @@ function drawMarket() {
   if (graph.width !== pw) graph.width = pw;
   if (graph.height !== ph) graph.height = ph;
   const ctx = graph.getContext("2d");
+  if (!ctx) return;
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
   ctx.clearRect(0, 0, width, height);
+  if (!data.length) return;
 
   const left = plotLeft;
   const top = 10;
   const right = width - plotRightPadding;
   const bottom = height - 8;
-  let min = Math.min(...values, fixed);
-  let max = Math.max(...values, fixed);
+  let min = Math.min(...values, average);
+  let max = Math.max(...values, average);
   const pad = (max - min) * .18 || .0002;
   min -= pad;
   max += pad;
@@ -439,8 +256,8 @@ function drawMarket() {
   ctx.setLineDash([7, 6]);
   ctx.strokeStyle = "#8a94e6";
   ctx.lineWidth = 1.6;
-  ctx.moveTo(left, y(fixed));
-  ctx.lineTo(right, y(fixed));
+  ctx.moveTo(left, y(average));
+  ctx.lineTo(right, y(average));
   ctx.stroke();
   ctx.setLineDash([]);
 
@@ -522,8 +339,7 @@ function selectCoin(coin, animate = true) {
     renderStrip();
     if (animate) playChartDraw(700); else drawMarket();
   }
-  quoteMarket.value = coin;
-  renderQuote();
+
 }
 cards.forEach((card) => card.addEventListener("click", () => selectCoin(card.dataset.market)));
 $$(".ticker-asset").forEach((link) => link.addEventListener("click", () => selectCoin(link.dataset.market)));
@@ -538,8 +354,6 @@ for (const button of rangeButtons) {
     playChartDraw(700);
   });
 }
-form.addEventListener("submit", (e) => e.preventDefault());
-form.addEventListener("input", renderQuote);
 new ResizeObserver(() => drawMarket()).observe(graph);
 
 /* ---------- Shared path helper ---------- */
@@ -767,7 +581,6 @@ const footerFx = (function createFooterFx() {
   let lastScrollY = window.scrollY;
 
   function buildTape(fresh = false) {
-    const simulated = state.mode === "demo" ? " sim" : "";
     let html = "";
     for (let back = 0; back < 8; back++) {
       for (const coin of COINS) {
@@ -776,7 +589,7 @@ const footerFx = (function createFooterFx() {
         const prev = history[history.length - 2 - back];
         if (!print || !prev) continue;
         const up = print.rate >= prev.rate;
-        html += `<span class="tape-item${fresh && back === 0 ? " fresh" : ""}"><b>${coin}</b><span>${utcTime(print.t)}${simulated}</span><strong>${pct(print.rate)}</strong><i class="${up ? "up" : "down"}">${up ? "▲" : "▼"}</i></span>`;
+        html += `<span class="tape-item${fresh && back === 0 ? " fresh" : ""}"><b>${coin}</b><span>${utcTime(print.t)}</span><strong>${pct(print.rate)}</strong><i class="${up ? "up" : "down"}">${up ? "▲" : "▼"}</i></span>`;
       }
     }
     tape.innerHTML = html + html;
@@ -797,7 +610,7 @@ const footerFx = (function createFooterFx() {
 
   /* Settlement announcement. */
   function announce() {
-    const parts = COINS.map((coin) => `<b>${coin}</b> settled ${pct(state.markets[coin].history.at(-1).rate)}`);
+    const parts = COINS.map((coin) => `<b>${coin}</b> settled ${pct(state.markets[coin].history.at(-1)?.rate)}`);
     pulseText.innerHTML = parts.join(" · ");
     pulseText.classList.remove("flash");
     footerEl.classList.remove("printing");
@@ -1084,21 +897,8 @@ reducedMotion.addEventListener("change", () => {
 });
 
 /* ---------- Boot ---------- */
-state.nextDemoPrintAt = Date.now() + DEMO_PRINT_MS;
 renderAll();
 updateScroll();
 tick();
 setInterval(tick, 1000);
-
-if (useLiveFeed) {
-  refresh(true);
-  setInterval(() => {
-    if (document.visibilityState === "visible" && state.mode !== "connecting") refresh(state.mode !== "live");
-  }, CTX_REFRESH_MS);
-}
-
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState !== "visible") return;
-  if (!useLiveFeed) tick();
-  else if (state.updatedAt && Date.now() - state.updatedAt > CTX_REFRESH_MS) refresh(false);
-});
+feed.start();
