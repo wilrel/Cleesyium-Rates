@@ -142,10 +142,10 @@
       ctx.beginPath();
       ctx.moveTo(left, y);
       ctx.lineTo(right, y);
-      ctx.strokeStyle = "#7180bb3e";
+      ctx.strokeStyle = "#71717a3e";
       ctx.lineWidth = 1;
       ctx.stroke();
-      ctx.fillStyle = "#abb6db";
+      ctx.fillStyle = "#a1a1aa";
       ctx.fillText(pct(rate, false), 0, y);
     }
 
@@ -157,11 +157,11 @@
     fill.lineTo(left, bottom);
     fill.closePath();
     const gradient = ctx.createLinearGradient(0, top, 0, bottom);
-    gradient.addColorStop(0, "#7998ff66");
-    gradient.addColorStop(1, "#7998ff04");
+    gradient.addColorStop(0, "#d4d4d866");
+    gradient.addColorStop(1, "#d4d4d804");
     ctx.fillStyle = gradient;
     ctx.fill(fill);
-    ctx.strokeStyle = "#a6b8ff";
+    ctx.strokeStyle = "#d4d4d8";
     ctx.lineJoin = "round";
     ctx.lineWidth = 2;
     ctx.stroke(line);
@@ -187,7 +187,7 @@
       ctx.beginPath();
       ctx.moveTo(x, top);
       ctx.lineTo(x, bottom);
-      ctx.strokeStyle = "#b6c5ff80";
+      ctx.strokeStyle = "#d4d4d880";
       ctx.stroke();
       tooltip.textContent = label;
       tooltip.style.left = `${Math.max(0, Math.min(width - tooltip.offsetWidth, x - tooltip.offsetWidth / 2))}px`;
@@ -196,7 +196,7 @@
 
     ctx.beginPath();
     ctx.arc(x, y, inspected === null ? 3 : 4.5, 0, Math.PI * 2);
-    ctx.fillStyle = "#e5ebff";
+    ctx.fillStyle = "#f4f4f5";
     ctx.fill();
   }
 
@@ -271,7 +271,7 @@
     const max = Math.max(...values) + .00001;
     const x = (index) => 4 + index * spacing;
     const y = (value) => height - 9 - (value - min) * (height - 18) / (max - min);
-    ctx.strokeStyle = "#a6b8ff";
+    ctx.strokeStyle = "#d4d4d8";
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(x(0), y(values[0]));

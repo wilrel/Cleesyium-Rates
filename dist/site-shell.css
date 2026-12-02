@@ -2,14 +2,14 @@
 
 /* Shared header + footer for every page. Page stylesheets should not restyle these. */
 :root {
-  --shell-fg: #dde3f1;
-  --shell-secondary: #dde3f1b3;
-  --shell-muted: #dde3f17a;
-  --shell-faint: #dde3f152;
-  --shell-border: #b9c2ea2e;
-  --shell-border-strong: #b9c2ea52;
-  --shell-panel: #dde3f10d;
-  --shell-hover: #dde3f117;
+  --shell-fg: #e4e4e7;
+  --shell-secondary: #e4e4e7b3;
+  --shell-muted: #e4e4e77a;
+  --shell-faint: #e4e4e752;
+  --shell-border: #a1a1aa2e;
+  --shell-border-strong: #a1a1aa52;
+  --shell-panel: #e4e4e70d;
+  --shell-hover: #e4e4e717;
   --shell-ease: cubic-bezier(.16, 1, .3, 1);
   --shell-width: 1240px;
 }
@@ -25,8 +25,8 @@
 
 /* ---------- Floating navbar ---------- */
 .header { position: fixed; z-index: 50; top: 14px; left: 0; right: 0; display: flex; justify-content: center; padding-inline: 16px; pointer-events: none; }
-.navbar { position: relative; pointer-events: auto; width: min(100%, var(--shell-width)); height: 62px; display: flex; align-items: center; gap: 10px; padding: 0 8px 0 14px; border: 1px solid var(--shell-border); border-radius: 14px; background: #141c858c; -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); box-shadow: 0 10px 30px #080c4640; transition: background .4s, border-color .4s, box-shadow .4s; }
-.header.scrolled .navbar { background: #141c85e0; border-color: var(--shell-border-strong); box-shadow: 0 14px 40px #080c4666; }
+.navbar { position: relative; pointer-events: auto; width: min(100%, var(--shell-width)); height: 62px; display: flex; align-items: center; gap: 10px; padding: 0 8px 0 14px; border: 1px solid var(--shell-border); border-radius: 14px; background: #1111138c; -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); box-shadow: 0 10px 30px #00000040; transition: background .4s, border-color .4s, box-shadow .4s; }
+.header.scrolled .navbar { background: #111113e0; border-color: var(--shell-border-strong); box-shadow: 0 14px 40px #00000066; }
 .bar-nav { flex: 1; display: flex; justify-content: center; align-items: center; gap: 4px; }
 .bar-link { position: relative; display: inline-flex; align-items: center; padding: 9px 14px; border-radius: 9px; color: var(--shell-secondary); font: 500 .98rem/1 var(--brand-body); transition: color .2s, background .2s; }
 .bar-link:hover, .bar-link[aria-current] { color: var(--shell-fg); background: var(--shell-panel); }
@@ -53,8 +53,8 @@
 .tape-item strong { color: var(--shell-fg); font-weight: 500; font-variant-numeric: tabular-nums; }
 .tape-item i, .tape-item .up, .tape-item .down { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 5px; font-size: .62rem; font-style: normal; }
 .tape-item .up { background: var(--brand-paper); color: var(--brand-base); }
-.tape-item .down { background: #8a94e6; color: var(--brand-night); }
-.tape-item.fresh { color: var(--shell-fg); background: #dde3f114; }
+.tape-item .down { background: #71717a; color: var(--brand-night); }
+.tape-item.fresh { color: var(--shell-fg); background: #e4e4e714; }
 .terminal-tape-track { animation: shell-tape 55s linear infinite; }
 .tape:hover .terminal-tape-track { animation-play-state: paused; }
 @keyframes shell-tape { to { transform: translateX(-50%); } }
@@ -112,7 +112,7 @@
 @media (max-width: 960px) {
   .shell, .foot-wrap { width: calc(100% - 56px); }
   .menu-toggle { display: grid; }
-  .bar-nav { display: none; position: absolute; top: calc(100% + 8px); left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 2px; padding: 8px; border: 1px solid var(--shell-border-strong); border-radius: 14px; background: #141c85f2; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 18px 40px #080c4666; }
+  .bar-nav { display: none; position: absolute; top: calc(100% + 8px); left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 2px; padding: 8px; border: 1px solid var(--shell-border-strong); border-radius: 14px; background: #111113f2; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 18px 40px #00000066; }
   .bar-nav.open { display: flex; }
   .bar-nav .bar-link { padding: 14px; font-size: 1.05rem; }
   .bar-link[aria-current]::after { display: none; }

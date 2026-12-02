@@ -7,9 +7,9 @@
   // The whole glyph is centred on the 32×32 tile (bounding box x 9–23, y 9–23).
   const mark = (size) => `
     <svg class="logo-mark" width="${size}" height="${size}" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-      <rect width="32" height="32" rx="9" fill="#dde3f1"/>
-      <path d="M10.5 10h11L10.5 22h11" fill="none" stroke="#1b25a6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M12.5 16h7" fill="none" stroke="#1b25a6" stroke-width="3" stroke-linecap="round"/>
+      <rect width="32" height="32" rx="9" fill="#e4e4e7"/>
+      <path d="M10.5 10h11L10.5 22h11" fill="none" stroke="#18181b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M12.5 16h7" fill="none" stroke="#18181b" stroke-width="3" stroke-linecap="round"/>
     </svg>`;
   const brand = (size) => `${mark(size)}<span class="brand-name">Zoada<span class="brand-sub"> Rates</span></span>`;
   const chevron = '<svg class="ext" width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11l6-6M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -127,7 +127,7 @@
       textCtx.fillStyle = "#fff";
       textCtx.fillText("Zoada", width / 2, height * .53);
       const pixels = textCtx.getImageData(0, 0, text.width, text.height).data;
-      ctx.fillStyle = "#aab4ec";
+      ctx.fillStyle = "#a1a1aa";
       const step = width < 720 ? 5 : 7;
       ctx.beginPath();
       for (let row = 0, y = step / 2; y < height; row++, y += step) {

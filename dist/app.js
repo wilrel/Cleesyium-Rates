@@ -211,17 +211,17 @@ function drawMarket() {
   for (let row = 0; row <= 3; row++) {
     const value = max - row * (max - min) / 3;
     ctx.beginPath();
-    ctx.strokeStyle = "#b9c2ea2e";
+    ctx.strokeStyle = "#a1a1aa2e";
     ctx.lineWidth = 1;
     ctx.moveTo(left, y(value));
     ctx.lineTo(right, y(value));
     ctx.stroke();
-    ctx.fillStyle = "#dde3f17a";
+    ctx.fillStyle = "#e4e4e77a";
     ctx.fillText(`${value.toFixed(decimals)}%`, 0, y(value));
   }
   if (min < 0 && max > 0) {
     ctx.beginPath();
-    ctx.strokeStyle = "#dde3f155";
+    ctx.strokeStyle = "#e4e4e755";
     ctx.moveTo(left, y(0));
     ctx.lineTo(right, y(0));
     ctx.stroke();
@@ -235,8 +235,8 @@ function drawMarket() {
   area.lineTo(left, bottom);
   area.closePath();
   const gradient = ctx.createLinearGradient(0, top, 0, bottom);
-  gradient.addColorStop(0, "#dde3f140");
-  gradient.addColorStop(1, "#dde3f100");
+  gradient.addColorStop(0, "#e4e4e740");
+  gradient.addColorStop(1, "#e4e4e700");
 
   ctx.save();
   if (drawProgress < 1) {
@@ -246,7 +246,7 @@ function drawMarket() {
   }
   ctx.fillStyle = gradient;
   ctx.fill(area);
-  ctx.strokeStyle = "#dde3f1";
+  ctx.strokeStyle = "#e4e4e7";
   ctx.lineWidth = n > 60 ? 1.6 : 2.4;
   ctx.lineJoin = "round";
   ctx.stroke(trace);
@@ -254,7 +254,7 @@ function drawMarket() {
 
   ctx.beginPath();
   ctx.setLineDash([7, 6]);
-  ctx.strokeStyle = "#8a94e6";
+  ctx.strokeStyle = "#71717a";
   ctx.lineWidth = 1.6;
   ctx.moveTo(left, y(average));
   ctx.lineTo(right, y(average));
@@ -266,7 +266,7 @@ function drawMarket() {
   const py = y(values[index]);
   if (inspectedPoint !== null) {
     ctx.beginPath();
-    ctx.strokeStyle = "#dde3f166";
+    ctx.strokeStyle = "#e4e4e766";
     ctx.lineWidth = 1;
     ctx.moveTo(px, top);
     ctx.lineTo(px, bottom);
@@ -278,10 +278,10 @@ function drawMarket() {
   }
   ctx.beginPath();
   ctx.arc(px, py, inspectedPoint === null ? 4 : 5.5, 0, Math.PI * 2);
-  ctx.fillStyle = "#dde3f1";
+  ctx.fillStyle = "#e4e4e7";
   ctx.fill();
   ctx.lineWidth = 3;
-  ctx.strokeStyle = "#1b25a6";
+  ctx.strokeStyle = "#18181b";
   ctx.stroke();
 }
 
@@ -441,7 +441,7 @@ function smoothPath(points) {
     const dissolve = Math.min(1, Math.max(0, window.scrollY / (h * .9)));
     const R = cell * .6;
     const sigma = 2 * 150 * 150;
-    ctx.fillStyle = "#dde3f1";
+    ctx.fillStyle = "#e4e4e7";
     ctx.beginPath();
     for (let row = 0; row < rows; row++) {
       const py = row * cell;
@@ -741,7 +741,7 @@ const footerFx = (function createFooterFx() {
       path.moveTo(x + r, y);
       path.arc(x, y, r, 0, 6.2832);
     }
-    ctx.fillStyle = "#aab4ec";
+    ctx.fillStyle = "#a1a1aa";
     ctx.fill(cool);
     ctx.fillStyle = "#ffffff";
     ctx.fill(hot);
@@ -751,7 +751,7 @@ const footerFx = (function createFooterFx() {
     if (!count) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = "#aab4ec";
+    ctx.fillStyle = "#a1a1aa";
     ctx.beginPath();
     for (let i = 0; i < count; i++) {
       ctx.moveTo(hx[i] + base[i], hy[i]);
