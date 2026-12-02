@@ -24,4 +24,10 @@ Market data comes from the public Hyperliquid API. The site refreshes estimates 
 
 ## Deployment
 
-The production site uses Cloudflare Pages. Deploy `dist` as the static output directory. If the production domain changes, update the Open Graph and social image URLs in `dist/index.html`.
+The production site uses the Cloudflare Pages project `zoada`, served at [zoada.pages.dev](https://zoada.pages.dev/). It deploys `dist` as the static output directory. With Wrangler logged in to the Cloudflare account, run this from the repository root.
+
+```sh
+npx wrangler pages deploy dist --project-name zoada --branch main
+```
+
+If the production domain changes, update the Open Graph and social image URLs in `dist/index.html`.
