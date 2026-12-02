@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1b25a6">
+  <meta name="description" content="Track live Hyperliquid funding rates, hourly prints, and open perpetual positions.">
+  <title>Funding Terminal — Cleesyium Rates</title>
+  <link rel="icon" href="../cleesyium-icon.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../cleesyium-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../terminal.css">
+  <script src="../site-shell.js" defer></script>
+  <script src="../funding.js" defer></script>
+  <script src="../terminal.js" defer></script>
+  <script src="../wallet.js" defer></script>
+</head>
+<body id="top" data-shell-page="app">
+  <div class="terminal-atmosphere" aria-hidden="true"></div>
+  <div class="frame app-layout">
+    <aside class="rail">
+      <nav aria-label="Terminal navigation">
+        <span class="rail-heading">Workspace</span>
+        <a href="#overview" aria-current="location"><span class="rail-icon" aria-hidden="true">▦</span>Overview</a>
+        <a href="#markets"><span class="rail-icon" aria-hidden="true">⌁</span>Markets</a>
+        <a href="#trade"><span class="rail-icon" aria-hidden="true">⇄</span>Trade</a>
+        <a href="#calculator"><span class="rail-icon" aria-hidden="true">±</span>Calculator</a>
+        <a href="#curve"><span class="rail-icon" aria-hidden="true">◷</span>History</a>
+        <a href="#positions"><span class="rail-icon" aria-hidden="true">▤</span>Positions</a>
+        <a class="rail-help" href="../#mechanism"><span class="rail-icon" aria-hidden="true">?</span>Funding guide</a>
+      </nav>
+    </aside>
+    <main>
+      <section id="overview" class="intro" aria-labelledby="overview-title">
+        <div class="intro-copy"><span class="feed"><i aria-hidden="true"></i> <span id="feed-status">Connecting to Hyperliquid…</span></span><h1 id="overview-title">Funding terminal</h1><p>Compare live rates, estimate funding on a position, and see what your wallet may pay or receive next hour.</p></div>
+        <div class="clock"><span>Next hourly print</span><strong id="next-print">--:--</strong></div>
+      </section>
+
+    <section id="markets" aria-label="Markets and trade ticket">
+
+      <div class="market-list" role="group" aria-label="Select market">
+        <button type="button" class="market" data-coin="HYPE" aria-pressed="true"><img class="coin" src="../token-hype.svg" width="32" height="32" alt=""><span><strong>HYPE</strong><small>Hyperliquid</small></span><span class="market-rate" data-ticker="HYPE">—</span></button>
+        <button type="button" class="market" data-coin="BTC" aria-pressed="false"><img class="coin" src="../token-btc.svg" width="32" height="32" alt=""><span><strong>BTC</strong><small>Bitcoin</small></span><span class="market-rate" data-ticker="BTC">—</span></button>
+        <button type="button" class="market" data-coin="ETH" aria-pressed="false"><img class="coin" src="../token-eth.svg" width="32" height="32" alt=""><span><strong>ETH</strong><small>Ethereum</small></span><span class="market-rate" data-ticker="ETH">—</span></button>
+      </div>
+
+      <div class="workspace">
+        <section class="panel chart" aria-labelledby="chart-title">
+          <div class="panel-heading">
+            <div><h2 id="chart-title">HYPE funding</h2><p>Settled funding per hour</p></div>
+            <div class="segment" aria-label="History range" role="group">
+              <button type="button" data-range="12" aria-pressed="false">12H</button><button type="button" data-range="24" aria-pressed="true">24H</button><button type="button" data-range="168" aria-pressed="false">7D</button>
+            </div>
+          </div>
+          <dl class="metrics">
+            <div><dt>Latest print</dt><dd id="latest-rate">—</dd></div>
+            <div><dt>24H average</dt><dd id="average-rate">—</dd></div>
+            <div><dt>7D average</dt><dd id="weekly-rate">—</dd></div>
+          </dl>
+          <div class="plot">
+            <canvas id="funding-chart" role="slider" tabindex="0" aria-label="HYPE funding history" aria-valuemin="0" aria-valuemax="23" aria-valuenow="23" aria-valuetext="Latest print" aria-describedby="chart-instructions"></canvas>
+            <div id="chart-tip" class="chart-tip" aria-hidden="true" hidden></div>
+          </div>
+          <div class="chart-axis" aria-hidden="true"><span id="history-start">23h ago</span><span>Latest</span></div>
+          <div class="chart-note"><span><i aria-hidden="true"></i> Settled funding</span><span><i aria-hidden="true"></i> 7D average</span><span id="chart-instructions">Hover, tap, or use arrow keys to inspect.</span></div>
+        </section>
+
+        <section id="trade" class="panel ticket" aria-labelledby="trade-title">
+          <div class="panel-heading"><div><h2 id="trade-title">Market details</h2><p id="ticket-market">HYPE perpetual · Hyperliquid</p></div></div>
+          <div class="market-details">
+            <dl class="quote">
+              <div><dt>Estimated funding / h</dt><dd id="estimated-rate">—</dd></div>
+              <div><dt>Mark price</dt><dd id="mark-price">—</dd></div>
+              <div><dt>Open interest</dt><dd id="open-interest">—</dd></div>
+            </dl>
+            <p class="quote-note">Funding estimates can change before settlement. Orders and approvals are handled on Hyperliquid.</p>
+            <a class="primary trade-link" id="trade-link" href="https://app.hyperliquid.xyz/trade/HYPE" target="_blank" rel="noopener noreferrer">Trade HYPE on Hyperliquid</a>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="calculator" class="panel impact" aria-labelledby="impact-title">
+      <div class="panel-heading"><div><h2 id="impact-title">Funding impact calculator</h2><p>Estimate the next hourly payment at the current predicted rate.</p></div><span class="impact-live" id="impact-live">Waiting for live rates</span></div>
+      <div class="impact-body">
+        <label class="impact-control"><span>Market</span><select id="impact-market"><option>HYPE</option><option>BTC</option><option>ETH</option></select></label>
+        <fieldset class="impact-side"><legend>Position side</legend><label><input type="radio" name="impact-side" value="long" checked><span>Long</span></label><label><input type="radio" name="impact-side" value="short"><span>Short</span></label></fieldset>
+        <label class="impact-control impact-size"><span>Position value <small>USDC</small></span><input id="impact-size" type="number" inputmode="decimal" min="1" step="100" value="10000"></label>
+        <div class="impact-result"><span>Estimated next funding</span><strong id="impact-result">—</strong><small id="impact-assumption">Calculated from current predicted rate.</small></div>
+      </div>
+      <p class="impact-note">An estimate, not a guaranteed payment. It assumes the current predicted rate holds until settlement and excludes trading fees.</p>
+    </section>
+
+    <section id="curve" class="panel curve" aria-labelledby="curve-title">
+      <div class="panel-heading">
+        <div><h2 id="curve-title">Historical funding</h2><p id="curve-market">HYPE · Trailing hourly averages</p></div>
+      </div>
+      <div class="curve-content">
+        <canvas id="curve-plot" aria-hidden="true"></canvas>
+        <label class="curve-control" for="curve-days"><span>Lookback</span><output id="curve-maturity" for="curve-days">7 days</output></label>
+        <input id="curve-days" type="range" min="1" max="7" value="7">
+        <div class="curve-scale" aria-hidden="true"><span>1 day</span><span>7 days</span></div>
+        <dl class="metrics curve-metrics"><div><dt>Average / h</dt><dd id="curve-average">—</dd></div><div><dt>Cumulative rate</dt><dd id="curve-total">—</dd></div></dl>
+      </div>
+    </section>
+    <section id="positions" class="panel positions" aria-labelledby="positions-title">
+      <div class="panel-heading">
+        <div><h2 id="positions-title">Open perpetual positions</h2><p id="position-summary">Hyperliquid main perpetuals exchange</p></div>
+        <button type="button" class="outline-button" id="position-connect">Connect wallet</button>
+      </div>
+      <p class="empty" id="positions-empty">Connect a wallet to view its open perpetual positions.</p>
+      <div class="table-wrap" id="positions-table" tabindex="0" role="region" aria-label="Open Hyperliquid positions" hidden>
+        <table><thead><tr><th scope="col">Market</th><th scope="col">Side</th><th scope="col">Size</th><th scope="col">Entry price</th><th scope="col">Position value</th><th scope="col">Unrealized PnL</th><th scope="col">Funding since open</th><th scope="col">Next print est.</th></tr></thead>
+        <tbody id="position-rows"></tbody></table>
+      </div>
+      <p id="position-message" class="message" role="status"></p>
+    </section>
+    </main>
+  </div>
+
+  <dialog id="wallet-dialog" class="wallet-dialog" aria-labelledby="wallet-title" aria-describedby="wallet-description">
+    <div class="dialog-heading"><h2 id="wallet-title">Connect wallet</h2><form method="dialog"><button class="dismiss" type="submit" aria-label="Close wallet dialog">×</button></form></div>
+    <p id="wallet-description">Share your public address and active network to look up your Hyperliquid positions.</p>
+    <div id="wallet-options" class="wallet-options" aria-label="Available browser wallets"></div>
+    <div id="wallet-details" hidden>
+      <dl class="wallet-details"><div><dt>Address</dt><dd id="wallet-address"></dd></div><div><dt>Network</dt><dd id="wallet-chain"></dd></div></dl>
+      <div class="wallet-actions"><button class="outline-button" type="button" id="wallet-copy">Copy address</button><button class="outline-button" type="button" id="wallet-disconnect">Disconnect</button></div>
+    </div>
+    <p id="wallet-message" class="message" role="status"></p>
+  </dialog>
+
+</body>
+</html>
